@@ -346,6 +346,8 @@ public class SubstanceServiceImpl implements ISubstanceService {
         entity.setUnity(dto.getUnity());
         entity.setState(dto.getState());
         entity.setNsubstance(dto.getNsubstance());
+        entity.setMeasurement_type(dto.getMeasurement_type());
+        entity.setUnit_quantity(dto.getUnit_quantity());
         entity.setReception(mapToReceptionEntity(dto.getReception()));
         entity.setSubstanceType(mapToSubstanceTypeEntity(dto.getSubstanceType()));
         entity.setPackaging(mapToPackagingEntity(dto.getPackaging()));
