@@ -16,15 +16,13 @@ public class CorsConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        // Dominios permitidos
-        // Ajustar aquí cuando se defina el dominio del frontend productivo.
-        config.setAllowedOriginPatterns(List.of(
+        // Solo frontend PRE y desarrollo local. No permitir el frontend PROD.
+        config.setAllowedOrigins(List.of(
                 "http://localhost:4200",
                 "http://localhost:5173",
-                "http://ley20000.dssm.cl",
-                "https://ley20000.dssm.cl",
-                "https://farmaciaqf-api.dssm.cl",
-                "https://*.dssm.cl"
+                "http://127.0.0.1:4200",
+                "http://127.0.0.1:5173",
+                "https://ley20000-pre.dssm.cl"
         ));
 
         // ✅ Métodos permitidos

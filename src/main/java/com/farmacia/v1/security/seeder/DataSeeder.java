@@ -7,6 +7,7 @@ import com.farmacia.v1.repository.RoleRepository;
 import com.farmacia.v1.repository.UserRepository;
 import com.farmacia.v1.repository.UserRoleRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -17,14 +18,21 @@ public class DataSeeder implements CommandLineRunner {
     private final RoleRepository roleRepo;
     private final UserRoleRepository userRoleRepository;
 
+    private final String adminPassword;
+    private final String operatorPassword;
+
     public DataSeeder(PasswordEncoder passwordEncoder,
                       UserRepository userRepository,
                       RoleRepository roleRepo,
-                      UserRoleRepository userRoleRepository) {
+                      UserRoleRepository userRoleRepository,
+                      @Value("${app.seed.admin-password}") String adminPassword,
+                      @Value("${app.seed.operator-password}") String operatorPassword) {
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.roleRepo = roleRepo;
         this.userRoleRepository = userRoleRepository;
+        this.adminPassword = adminPassword;
+        this.operatorPassword = operatorPassword;
     }
 
     @Override
@@ -34,15 +42,15 @@ public class DataSeeder implements CommandLineRunner {
 
         UserEntity u1 = getOrCreateUser(
                 "admin",
-                "Secret123$",
-                "administrator@redsalud.gob.cl",
+                adminPassword,
+                "admin-pre@example.invalid",
                 "Admin"
         );
 
         UserEntity u2 = getOrCreateUser(
                 "operador",
-                "Secret123$",
-                "administrative@redsalud.gob.cl",
+                operatorPassword,
+                "operador-pre@example.invalid",
                 "Operador"
         );
 

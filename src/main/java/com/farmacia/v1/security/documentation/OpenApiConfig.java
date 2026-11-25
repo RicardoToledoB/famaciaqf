@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * Configuración de OpenAPI (Swagger UI) con autenticación JWT.
  *
- * 🔹 Muestra selector de entornos (Local / Producción DSSM)
+ * 🔹 Usa el mismo origen de Swagger para evitar solicitudes a PROD
  * 🔹 Agrega "candadito" para autenticarse con Bearer Token (JWT)
  */
 @Configuration
@@ -36,13 +36,12 @@ public class OpenApiConfig {
         return new OpenAPI()
                 // Información general del API
                 .info(new Info()
-                        .title("API FarmaciaQF")
+                        .title("API FarmaciaQF - PRE")
                         .version("v1.0")
                         .description("Documentación de endpoints con autenticación JWT."))
                 // Servidores disponibles
                 .servers(List.of(
-                        new Server().url("http://localhost:8080").description("Servidor Local"),
-                        new Server().url("https://farmaciaqf-api.dssm.cl").description("Producción DSSM")
+                        new Server().url("/").description("Preproducción - mismo origen")
                 ))
                 // Agregar esquema y requisito de seguridad global
                 .addSecurityItem(securityRequirement)
