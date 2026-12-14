@@ -1,0 +1,355 @@
+{
+  "info": {
+    "name": "Ley 20.000 PRE - Actas resumen de destrucción",
+    "description": "Ejecutar manualmente en PRE con actas de prueba. Configurar token y variables. No ejecutar colección completa automáticamente; anulación y eliminación requieren estados distintos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://farmaciaqf-pre-api.dssm.cl",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "summaryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "headerId1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "headerId2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "methodId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "actNumber",
+      "value": "PRE-RES-2026-001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Listar resúmenes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/destruction_summaries?page=0&size=20"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar candidatas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/destruction_summaries/eligible-headers?page=0&size=20"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear borrador (solo datos de prueba)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/destruction_summaries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"actNumber\":\"{{actNumber}}\",\"dateDestruction\":\"2026-12-03\",\"observation\":\"Prueba PRE\",\"methodDestructionId\":{{methodId}},\"destructionHeaderIds\":[{{headerId1}},{{headerId2}}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"summaryId\", pm.response.json().summary.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar resumen",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/destruction_summaries/{{summaryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar trazabilidad",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/destruction_summaries/{{summaryId}}/traceability?page=0&size=50"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rechazar número duplicado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/destruction_summaries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"actNumber\":\"{{actNumber}}\",\"dateDestruction\":\"2026-12-03\",\"observation\":\"Prueba PRE\",\"methodDestructionId\":{{methodId}},\"destructionHeaderIds\":[{{headerId1}},{{headerId2}}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rechazar actas repetidas",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/destruction_summaries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"actNumber\":\"{{actNumber}}-DUP\",\"dateDestruction\":\"2026-12-03\",\"observation\":\"Prueba PRE\",\"methodDestructionId\":{{methodId}},\"destructionHeaderIds\":[{{headerId1}},{{headerId1}}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Actualizar borrador",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/destruction_summaries/{{summaryId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"actNumber\":\"{{actNumber}}\",\"dateDestruction\":\"2026-12-03\",\"observation\":\"Prueba PRE\",\"methodDestructionId\":{{methodId}},\"destructionHeaderIds\":[{{headerId1}},{{headerId2}}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Emitir borrador (validar reglas antes de producción)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/destruction_summaries/{{summaryId}}/emit"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rechazar edición de emitida",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/destruction_summaries/{{summaryId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"actNumber\":\"{{actNumber}}\",\"dateDestruction\":\"2026-12-03\",\"observation\":\"Prueba PRE\",\"methodDestructionId\":{{methodId}},\"destructionHeaderIds\":[{{headerId1}},{{headerId2}}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Anular emitida (solo ADMIN)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/destruction_summaries/{{summaryId}}/annul"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eliminar otro borrador (cambiar summaryId)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/destruction_summaries/{{summaryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
