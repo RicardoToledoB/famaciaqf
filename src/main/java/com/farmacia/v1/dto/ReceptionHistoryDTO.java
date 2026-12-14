@@ -1,0 +1,28 @@
+package com.farmacia.v1.dto;
+
+import com.farmacia.v1.entity.ReceptionEntity;
+import com.farmacia.v1.entity.UserEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class ReceptionHistoryDTO {
+    private Integer id;
+    private String description;
+    private ReceptionDTO reception;
+    private UserDTO user;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private LocalDateTime deletedAt;
+}
